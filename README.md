@@ -40,6 +40,10 @@ The extension starts `pelago lsp` for every `.pel` file, so syntax and type erro
 
 `pelago.semanticHighlighting` (on by default) lets the server's semantic tokens refine the colours (functions versus methods, types versus variables); turn it off to keep only the TextMate colours.
 
+## Run, build and check
+
+The command palette has `Pelago: Run File`, `Pelago: Build Executable`, `Pelago: Check File or Folder` and `Pelago: Format Workspace`. They run `pelago` as VS Code tasks (see `Terminal > Run Task`), so output goes to the terminal panel and errors link to the source. A play button sits in the editor title and a "Run" lens above `main`. The language server also gives inlay hints, call hierarchy, code lens, refactors (extract, inline) and the usual navigation features.
+
 ## Licence
 
 MIT OR Apache-2.0, at your option: see `LICENSE-MIT` and `LICENSE-APACHE`.
