@@ -373,6 +373,10 @@
       {
         "command": "pelago.runAllTests",
         "title": "Pelago: Run All Tests"
+      },
+      {
+        "command": "pelago.debugTest",
+        "title": "Pelago: Debug Test"
       }
     ],
     "menus": {
@@ -436,11 +440,78 @@
           "message": 5
         }
       }
+    ],
+    "breakpoints": [
+      {
+        "language": "pelago"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "pelago",
+        "label": "Pelago",
+        "languages": [
+          "pelago"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "A .pel file or a package folder.",
+                "default": "${file}"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Arguments passed to main.",
+                "default": []
+              },
+              "test": {
+                "type": "string",
+                "description": "Run one test block instead of main (its label, like `util: twice doubles`)."
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "description": "Stop at the first line.",
+                "default": false
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "pelago",
+            "request": "launch",
+            "name": "Debug current file",
+            "program": "${file}",
+            "stopOnEntry": false
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Pelago: Debug",
+            "description": "Debug a Pelago file or package",
+            "body": {
+              "type": "pelago",
+              "request": "launch",
+              "name": "Debug ${1:program}",
+              "program": "^\"\\${file}\""
+            }
+          }
+        ]
+      }
     ]
   },
   "main": "./out/extension.js",
   "activationEvents": [
-    "onLanguage:pelago"
+    "onLanguage:pelago",
+    "onDebug"
   ],
   "dependencies": {
     "vscode-languageclient": "9.0.1"
