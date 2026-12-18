@@ -332,6 +332,11 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Use the language server's semantic tokens for colouring (functions versus methods, types versus variables). Turn it off to keep only the TextMate colours."
+        },
+        "pelago.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Pelago language server state in the status bar."
         }
       }
     },
@@ -339,6 +344,84 @@
       {
         "command": "pelago.restartServer",
         "title": "Pelago: Restart Language Server"
+      },
+      {
+        "command": "pelago.run",
+        "title": "Pelago: Run File",
+        "icon": "$(play)"
+      },
+      {
+        "command": "pelago.build",
+        "title": "Pelago: Build Executable"
+      },
+      {
+        "command": "pelago.check",
+        "title": "Pelago: Check File or Folder"
+      },
+      {
+        "command": "pelago.format",
+        "title": "Pelago: Format Workspace"
+      },
+      {
+        "command": "pelago.showReferences",
+        "title": "Pelago: Show References"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "pelago.run",
+          "when": "resourceLangId == pelago",
+          "group": "navigation@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "pelago.showReferences",
+          "when": "false"
+        }
+      ]
+    },
+    "taskDefinitions": [
+      {
+        "type": "pelago",
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "enum": [
+              "run",
+              "build",
+              "check",
+              "fmt"
+            ],
+            "description": "The pelago command to run."
+          },
+          "path": {
+            "type": "string",
+            "description": "File or folder; defaults to the open file."
+          }
+        }
+      }
+    ],
+    "problemMatchers": [
+      {
+        "name": "pelago",
+        "owner": "pelago",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.+?):(\\d+):(\\d+): (error|warning): (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
       }
     ]
   },
