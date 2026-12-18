@@ -5,6 +5,7 @@
 - Debugging: a `pelago` debug type (F5, or `Run and Debug`) runs a file or package under `pelago dap` with breakpoints, stepping, the call stack and locals. `Pelago: Debug Test` debugs one test block (launch option `test`). Needs a `pelago` with the `dap` command.
 - Tests: a "Run test" code lens above each `test` block, and the Testing view lists every test of the workspace folders (from `pelago test --list --json`) and runs them (`pelago test --json`), with the failing line shown. Needs a `pelago` with the `test` command.
 - `pelago.semanticHighlighting` is off by default again (0.3.0 turned it on). The server's semantic tokens took their colours from the theme's generic rules, so Pelago code looked like TypeScript instead of using the Pelago colours.
+
 ## 0.3.0
 
 - Run, build and check from the editor: `Pelago: Run File` (also a play button in the editor title and a "Run" code lens above `main`), `Pelago: Build Executable`, `Pelago: Check File or Folder` and `Pelago: Format Workspace`. They run as tasks, with a `$pelago` problem matcher, so errors in the terminal link to the file and line, and the tasks show in `Terminal > Run Task`.
