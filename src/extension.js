@@ -5,6 +5,7 @@ const { LanguageClient, TransportKind } = require("vscode-languageclient/node");
 
 let client;
 let status;
+let tests;
 
 function serverPath() {
   const configured = vscode.workspace.getConfiguration("pelago").get("serverPath");
@@ -99,6 +100,109 @@ async function runTask(command, arg) {
   await vscode.tasks.executeTask(pelagoTask(command, target));
 }
 
+// ---- Tests ---------------------------------------------------------------------------------------
+// `pelago test --list --json` finds the blocks; `pelago test --json` runs them. Each folder of the
+// workspace is one package.
+
+function runPelago(args, cwd) {
+  return new Promise((resolve) => {
+    const cp = require("child_process");
+    cp.execFile(serverPath(), args, { cwd, maxBuffer: 64 * 1024 * 1024, windowsHide: true }, (error, stdout, stderr) =>
+      resolve({ error, stdout: String(stdout || ""), stderr: String(stderr || "") })
+    );
+  });
+}
+
+function lastJson(stdout) {
+  const lines = stdout.trim().split(/\r?\n/);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (lines[i].startsWith("[")) {
+      try {
+        return JSON.parse(lines[i]);
+      } catch (e) {
+        return undefined;
+      }
+    }
+  }
+  return undefined;
+}
+
+function setupTests(context) {
+  tests = vscode.tests.createTestController("pelago", "Pelago");
+  context.subscriptions.push(tests);
+  const labelOf = (t) => (t.name ? `${t.module}: ${t.name}` : `${t.module}:${t.line}`);
+  const refresh = async () => {
+    for (const folder of vscode.workspace.workspaceFolders || []) {
+      const r = await runPelago(["test", "--list", "--json", folder.uri.fsPath], folder.uri.fsPath);
+      const list = lastJson(r.stdout);
+      if (!list) continue;
+      const keep = new Set();
+      for (const t of list) {
+        const id = `${folder.uri.fsPath}::${labelOf(t)}`;
+        keep.add(id);
+        let item = tests.items.get(id);
+        if (!item) {
+          item = tests.createTestItem(id, t.name || `line ${t.line}`, vscode.Uri.file(t.file));
+          item.description = t.module;
+          item.pelago = { folder: folder.uri.fsPath, label: labelOf(t) };
+          tests.items.add(item);
+        }
+        item.range = new vscode.Range(t.line - 1, 0, t.line - 1, 4);
+      }
+      tests.items.forEach((item) => {
+        if (item.pelago && item.pelago.folder === folder.uri.fsPath && !keep.has(item.id)) tests.items.delete(item.id);
+      });
+    }
+  };
+  tests.refreshHandler = refresh;
+  tests.resolveHandler = async () => refresh();
+  const run = async (request, token) => {
+    const run = tests.createTestRun(request);
+    const items = [];
+    (request.include || collect(tests.items)).forEach((i) => items.push(i));
+    const byFolder = new Map();
+    for (const item of items) {
+      if (!item.pelago) continue;
+      run.started(item);
+      if (!byFolder.has(item.pelago.folder)) byFolder.set(item.pelago.folder, []);
+      byFolder.get(item.pelago.folder).push(item);
+    }
+    for (const [folder, group] of byFolder) {
+      if (token.isCancellationRequested) break;
+      // One run of the folder gives every result; the chosen ones are read from it.
+      const r = await runPelago(["test", "--json", folder], folder);
+      const results = lastJson(r.stdout);
+      for (const item of group) {
+        const res = results && results.find((x) => labelOf(x) === item.pelago.label);
+        if (!res) {
+          run.errored(item, new vscode.TestMessage(r.stderr || "pelago test did not report this test"));
+        } else if (res.outcome === "passed") {
+          run.passed(item);
+        } else {
+          const m = new vscode.TestMessage(res.message);
+          const at = /:(\d+)$/.exec(res.message);
+          if (at) m.location = new vscode.Location(vscode.Uri.file(res.file), new vscode.Position(Number(at[1]) - 1, 0));
+          run.failed(item, m);
+        }
+        if (res && res.output) run.appendOutput(res.output.replace(/\r?\n/g, "\r\n") + "\r\n", undefined, item);
+      }
+    }
+    run.end();
+  };
+  const collect = (items) => {
+    const out = [];
+    items.forEach((i) => out.push(i));
+    return out;
+  };
+  tests.createRunProfile("Run", vscode.TestRunProfileKind.Run, run, true);
+  context.subscriptions.push(
+    vscode.workspace.onDidSaveTextDocument((d) => {
+      if (d.languageId === "pelago") refresh();
+    })
+  );
+  refresh();
+}
+
 async function activate(context) {
   status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 0);
   status.command = "pelago.restartServer";
@@ -107,6 +211,25 @@ async function activate(context) {
     vscode.commands.registerCommand("pelago.run", (arg) => runTask("run", arg)),
     vscode.commands.registerCommand("pelago.build", (arg) => runTask("build", arg)),
     vscode.commands.registerCommand("pelago.check", (arg) => runTask("check", arg)),
+    // The "Run test" lens: the test's label is the filter, the folder of the file is the package.
+    vscode.commands.registerCommand("pelago.runTest", async (uri, label) => {
+      const file = vscode.Uri.parse(uri);
+      const folder = vscode.workspace.getWorkspaceFolder(file);
+      const target = folder ? folder.uri.fsPath : file.fsPath;
+      await vscode.workspace.saveAll(false);
+      const folderArg = target;
+      const task = new vscode.Task(
+        { type: "pelago", command: "test", path: target },
+        folder || vscode.TaskScope.Workspace,
+        `test ${label}`,
+        "pelago",
+        new vscode.ShellExecution(serverPath(), ["test", "--filter", label, folderArg]),
+        "$pelago"
+      );
+      task.presentationOptions = { reveal: vscode.TaskRevealKind.Always, clear: true, panel: vscode.TaskPanelKind.Shared };
+      await vscode.tasks.executeTask(task);
+    }),
+    vscode.commands.registerCommand("pelago.runAllTests", () => vscode.commands.executeCommand("testing.runAll")),
     vscode.commands.registerCommand("pelago.format", async () => {
       const folder = (vscode.workspace.workspaceFolders || [])[0];
       if (folder) await vscode.tasks.executeTask(pelagoTask("fmt", folder.uri.fsPath));
@@ -150,6 +273,7 @@ async function activate(context) {
       }
     })
   );
+  setupTests(context);
   await start();
 }
 

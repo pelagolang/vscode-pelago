@@ -9,6 +9,7 @@ const base = {
   workspace: {
     getConfiguration: () => ({ get: (k) => (k === "serverPath" ? bin : false) }),
     onDidChangeConfiguration: () => ({ dispose() {} }),
+    onDidSaveTextDocument: () => ({ dispose() {} }),
   },
   window: {
     showErrorMessage: async (m) => { messages.push(m); },
