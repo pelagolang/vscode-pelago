@@ -10,7 +10,12 @@ const base = {
     getConfiguration: () => ({ get: (k) => (k === "serverPath" ? bin : false) }),
     onDidChangeConfiguration: () => ({ dispose() {} }),
   },
-  window: { showErrorMessage: async (m) => { messages.push(m); }, showInformationMessage: async () => {} },
+  window: {
+    showErrorMessage: async (m) => { messages.push(m); },
+    showInformationMessage: async () => {},
+    createStatusBarItem: () => ({ show() {}, hide() {}, dispose() {} }),
+  },
+  tasks: { registerTaskProvider: () => ({ dispose() {} }) },
   commands: { registerCommand: () => ({ dispose() {} }), executeCommand: async () => {} },
 };
 // Anything the client library touches but we do not stub resolves to a callable no-op.
