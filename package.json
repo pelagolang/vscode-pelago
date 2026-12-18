@@ -330,8 +330,8 @@
         },
         "pelago.semanticHighlighting": {
           "type": "boolean",
-          "default": true,
-          "markdownDescription": "Use the language server's semantic tokens for colouring (functions versus methods, types versus variables). Turn it off to keep only the TextMate colours."
+          "default": false,
+          "markdownDescription": "Use the language server's semantic tokens for colouring (functions versus methods, types versus variables). Off by default: the semantic colours come from your theme's TypeScript-style rules and replace the Pelago colours. Turn it on to try them."
         },
         "pelago.showStatusBar": {
           "type": "boolean",

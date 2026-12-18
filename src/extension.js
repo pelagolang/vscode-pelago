@@ -35,7 +35,7 @@ async function start() {
     await reportMissing(command);
     return;
   }
-  const semantic = vscode.workspace.getConfiguration("pelago").get("semanticHighlighting") !== false;
+  const semantic = vscode.workspace.getConfiguration("pelago").get("semanticHighlighting") === true;
   client = new LanguageClient(
     "pelago",
     "Pelago Language Server",
@@ -45,7 +45,7 @@ async function start() {
       middleware: semantic
         ? {}
         : {
-            // Turned off by the user: keep only the TextMate colours.
+            // Off unless the user turns it on: keep only the Pelago TextMate colours.
             provideDocumentSemanticTokens: async () => null,
             provideDocumentSemanticTokensEdits: async () => null,
             provideDocumentRangeSemanticTokens: async () => null,
