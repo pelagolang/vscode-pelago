@@ -42,7 +42,7 @@ The extension starts `pelago lsp` for every `.pel` file, so syntax and type erro
 
 ## Run, build and check
 
-The command palette has `Pelago: Run File`, `Pelago: Build Executable`, `Pelago: Check File or Folder` and `Pelago: Format Workspace`. They run `pelago` as VS Code tasks (see `Terminal > Run Task`), so output goes to the terminal panel and errors link to the source. A play button sits in the editor title and a "Run" lens above `main`. The language server also gives inlay hints, call hierarchy, code lens, refactors (extract, inline) and the usual navigation features.
+The command palette has `Pelago: Run File`, `Pelago: Build Executable`, `Pelago: Check File or Folder` and `Pelago: Format Workspace`. They run `pelago` as VS Code tasks (see `Terminal > Run Task`), so output goes to the terminal panel and errors link to the source. A play button sits in the editor title and a "Run" lens above `main`. `test "name" { }` blocks show a "Run test" lens and appear in the Testing view (run them with the beaker icon). The language server also gives inlay hints, call hierarchy, code lens, refactors (extract, inline) and the usual navigation features.
 
 ## Licence
 

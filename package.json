@@ -365,6 +365,14 @@
       {
         "command": "pelago.showReferences",
         "title": "Pelago: Show References"
+      },
+      {
+        "command": "pelago.runTest",
+        "title": "Pelago: Run Test"
+      },
+      {
+        "command": "pelago.runAllTests",
+        "title": "Pelago: Run All Tests"
       }
     ],
     "menus": {
@@ -378,6 +386,10 @@
       "commandPalette": [
         {
           "command": "pelago.showReferences",
+          "when": "false"
+        },
+        {
+          "command": "pelago.runTest",
           "when": "false"
         }
       ]
@@ -395,7 +407,8 @@
               "run",
               "build",
               "check",
-              "fmt"
+              "fmt",
+              "test"
             ],
             "description": "The pelago command to run."
           },
