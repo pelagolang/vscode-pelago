@@ -2,7 +2,7 @@
   "name": "pelago",
   "displayName": "Pelago",
   "description": "Syntax highlighting, snippets and language-server support (errors as you type) for the Pelago language (.pel)",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "pelagolang",
   "license": "MIT OR Apache-2.0",
   "icon": "images/icon.png",
@@ -330,8 +330,8 @@
         },
         "pelago.semanticHighlighting": {
           "type": "boolean",
-          "default": true,
-          "markdownDescription": "Use the language server's semantic tokens for colouring (functions versus methods, types versus variables). Turn it off to keep only the TextMate colours."
+          "default": false,
+          "markdownDescription": "Use the language server's semantic tokens for colouring (functions versus methods, types versus variables). Off by default: the semantic colours come from your theme's TypeScript-style rules and replace the Pelago colours. Turn it on to try them."
         },
         "pelago.showStatusBar": {
           "type": "boolean",
