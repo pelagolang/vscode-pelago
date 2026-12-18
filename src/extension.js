@@ -204,6 +204,30 @@ function setupTests(context) {
 }
 
 async function activate(context) {
+  // Debugging: the adapter is `pelago dap`, speaking the Debug Adapter Protocol on stdio.
+  context.subscriptions.push(
+    vscode.debug.registerDebugAdapterDescriptorFactory("pelago", {
+      createDebugAdapterDescriptor: () => new vscode.DebugAdapterExecutable(serverPath(), ["dap"]),
+    }),
+    vscode.debug.registerDebugConfigurationProvider("pelago", {
+      resolveDebugConfiguration: (folder, config) => {
+        if (!config.type && !config.request && !config.name) {
+          config = { type: "pelago", request: "launch", name: "Debug current file", program: "${file}" };
+        }
+        if (!config.program) config.program = "${file}";
+        return config;
+      },
+    }),
+    // "Debug test": start the adapter on one test block of the file's package.
+    vscode.commands.registerCommand("pelago.debugTest", async (uri, label) => {
+      const file = uri ? vscode.Uri.parse(String(uri)) : vscode.window.activeTextEditor?.document.uri;
+      if (!file) return;
+      const folder = require("path").dirname(file.fsPath);
+      await vscode.debug.startDebugging(vscode.workspace.getWorkspaceFolder(file), {
+        type: "pelago", request: "launch", name: `Debug test ${label || ""}`.trim(), program: folder, test: label,
+      });
+    }),
+  );
   status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 0);
   status.command = "pelago.restartServer";
   setStatus("$(sync~spin) Pelago", "Pelago language server is starting");
