@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.0
+
 - Run, build and check from the editor: `Pelago: Run File` (also a play button in the editor title and a "Run" code lens above `main`), `Pelago: Build Executable`, `Pelago: Check File or Folder` and `Pelago: Format Workspace`. They run as tasks, with a `$pelago` problem matcher, so errors in the terminal link to the file and line, and the tasks show in `Terminal > Run Task`.
 - The "N references" code lens opens the references view when clicked.
 - A status bar item shows the state of the language server; click it to restart. `pelago.showStatusBar` turns it off.
