@@ -46,7 +46,7 @@ The command palette has `Pelago: Run File`, `Pelago: Build Executable`, `Pelago:
 
 ## Debugging
 
-Press F5 in a `.pel` file (or pick `Pelago` in Run and Debug). The adapter is `pelago dap`: breakpoints, step over/in/out, call stack and local variables. Launch options: `program` (file or folder), `args`, `stopOnEntry`, `test` (a test label). It runs the interpreter, so what the interpreter cannot run cannot be debugged yet.
+Press F5 in a `.pel` file (or pick `Pelago` in Run and Debug). The adapter is `pelago dap`: breakpoints, step over/in/out, call stack and local variables. Launch options: `program` (file or folder), `args`, `stopOnEntry`, `test` (a test label). `Pelago: Debug Test` debugs a test of the open file in `tests/`, and the Testing view has a debug button. It runs the interpreter, so what the interpreter cannot run cannot be debugged yet.
 
 ## Licence
 
