@@ -127,10 +127,55 @@ function lastJson(stdout) {
   return undefined;
 }
 
+// The package a file under `tests/` belongs to: the folder that holds `tests`. `pelago` finds tests only
+// when it is given that folder, not `tests` or a file inside it.
+function testPackageOf(file) {
+  const path = require("path");
+  const parts = file.split(path.sep);
+  const at = parts.slice(0, -1).lastIndexOf("tests");
+  return at > 0 ? parts.slice(0, at).join(path.sep) || path.sep : undefined;
+}
+
+const labelOf = (t) => (t.name ? `${t.module}: ${t.name}` : `${t.module}:${t.line}`);
+
+function debugPackageTest(uri, program, label) {
+  return vscode.debug.startDebugging(vscode.workspace.getWorkspaceFolder(uri), {
+    type: "pelago", request: "launch", name: `Debug test ${label}`, program, test: label,
+  });
+}
+
+// "Debug Test": debug one test of a file under `tests/`, asking which when the file has several.
+async function debugTest(uri, label) {
+  const path = require("path");
+  const file = uri ? vscode.Uri.parse(String(uri)) : vscode.window.activeTextEditor?.document.uri;
+  if (!file) return;
+  const program = testPackageOf(file.fsPath);
+  if (!program) {
+    vscode.window.showInformationMessage("Pelago runs tests from a tests/ folder. Open a file in one, then use Debug Test.");
+    return;
+  }
+  await vscode.workspace.saveAll(false);
+  if (!label) {
+    const r = await runPelago(["test", "--list", "--json", program], program);
+    const list = lastJson(r.stdout);
+    if (!list) {
+      vscode.window.showErrorMessage(`Could not list the tests: ${r.stderr || r.error?.message || "no output"}`);
+      return;
+    }
+    const labels = list.filter((t) => path.relative(t.file, file.fsPath) === "").map(labelOf);
+    if (!labels.length) {
+      vscode.window.showInformationMessage("This file has no tests.");
+      return;
+    }
+    label = labels.length === 1 ? labels[0] : await vscode.window.showQuickPick(labels, { placeHolder: "Test to debug" });
+    if (!label) return;
+  }
+  return debugPackageTest(file, program, label);
+}
+
 function setupTests(context) {
   tests = vscode.tests.createTestController("pelago", "Pelago");
   context.subscriptions.push(tests);
-  const labelOf = (t) => (t.name ? `${t.module}: ${t.name}` : `${t.module}:${t.line}`);
   const refresh = async () => {
     for (const folder of vscode.workspace.workspaceFolders || []) {
       const r = await runPelago(["test", "--list", "--json", folder.uri.fsPath], folder.uri.fsPath);
@@ -195,6 +240,14 @@ function setupTests(context) {
     return out;
   };
   tests.createRunProfile("Run", vscode.TestRunProfileKind.Run, run, true);
+  // Debugging takes one test at a time: the first one chosen.
+  const debug = async (request) => {
+    const item = (request.include || collect(tests.items)).find((i) => i.pelago);
+    if (!item) return;
+    await vscode.workspace.saveAll(false);
+    await debugPackageTest(item.uri, item.pelago.folder, item.pelago.label);
+  };
+  tests.createRunProfile("Debug", vscode.TestRunProfileKind.Debug, debug, true);
   context.subscriptions.push(
     vscode.workspace.onDidSaveTextDocument((d) => {
       if (d.languageId === "pelago") refresh();
@@ -218,15 +271,7 @@ async function activate(context) {
         return config;
       },
     }),
-    // "Debug test": start the adapter on one test block of the file's package.
-    vscode.commands.registerCommand("pelago.debugTest", async (uri, label) => {
-      const file = uri ? vscode.Uri.parse(String(uri)) : vscode.window.activeTextEditor?.document.uri;
-      if (!file) return;
-      const folder = require("path").dirname(file.fsPath);
-      await vscode.debug.startDebugging(vscode.workspace.getWorkspaceFolder(file), {
-        type: "pelago", request: "launch", name: `Debug test ${label || ""}`.trim(), program: folder, test: label,
-      });
-    }),
+    vscode.commands.registerCommand("pelago.debugTest", debugTest),
   );
   status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 0);
   status.command = "pelago.restartServer";

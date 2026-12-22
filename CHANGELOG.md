@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.4.1
+
+- `Pelago: Debug Test` now debugs a test. It ran the file's folder, where `pelago` finds no tests under `tests/`; it now runs the package above `tests/` and asks which test when the file has several.
+- The Testing view can debug a test as well as run it.
+
 ## 0.4.0 (2026-12-18)
 
 - Debugging: a `pelago` debug type (F5, or `Run and Debug`) runs a file or package under `pelago dap` with breakpoints, stepping, the call stack and locals. `Pelago: Debug Test` debugs one test block (launch option `test`). Needs a `pelago` with the `dap` command.
