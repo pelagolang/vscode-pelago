@@ -69,7 +69,7 @@ async function checkManifest() {
     }
     tokens.forEach((t) => t.scopes.forEach((s) => seen.add(s)));
   }
-  for (const scope of ["source.islet-manifest", "source.monorepo-manifest", "source.islet-lock"]) {
+  for (const scope of ["source.pelbind-manifest", "source.islet-manifest", "source.monorepo-manifest", "source.islet-lock"]) {
     const g = await registry.loadGrammar(scope);
     const t = g && g.tokenizeLine("name: demo  # note", vt.INITIAL).tokens;
     if (!t || !t.some((x) => x.scopes.some((y) => y.startsWith("comment.line.number-sign")))) {

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `pelbind.yaml`, the config file of the C header bindings tool, gets its own file icon and the same small YAML colouring as `pelago.yaml`.
 - The problem matcher also reads the coming error format of `pelago`, with source lines and error codes. Older versions of `pelago` still work.
 
 ## 0.4.1
