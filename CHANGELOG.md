@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The problem matcher also reads the coming error format of `pelago`, with source lines and error codes. Older versions of `pelago` still work.
+
 ## 0.4.1
 
 - `Pelago: Debug Test` now debugs a test. It ran the file's folder, where `pelago` finds no tests under `tests/`; it now runs the package above `tests/` and asks which test when the file has several.

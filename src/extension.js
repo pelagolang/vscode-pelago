@@ -83,7 +83,7 @@ function pelagoTask(command, target) {
     `${command} ${require("path").basename(target)}`,
     "pelago",
     new vscode.ShellExecution(serverPath(), args),
-    "$pelago"
+    ["$pelago", "$pelago-full"]
   );
   if (command === "build") task.group = vscode.TaskGroup.Build;
   task.presentationOptions = { reveal: vscode.TaskRevealKind.Always, clear: true, panel: vscode.TaskPanelKind.Shared };
@@ -293,7 +293,7 @@ async function activate(context) {
         `test ${label}`,
         "pelago",
         new vscode.ShellExecution(serverPath(), ["test", "--filter", label, folderArg]),
-        "$pelago"
+        ["$pelago", "$pelago-full"]
       );
       task.presentationOptions = { reveal: vscode.TaskRevealKind.Always, clear: true, panel: vscode.TaskPanelKind.Shared };
       await vscode.tasks.executeTask(task);

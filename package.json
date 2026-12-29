@@ -432,13 +432,36 @@
           "${workspaceFolder}"
         ],
         "pattern": {
-          "regexp": "^(.+?):(\\d+):(\\d+): (error|warning): (.*)$",
+          "regexp": "^(.+?):(\\d+):(\\d+): (error|warning)(?:\\[([EW]\\d+)\\])?: (.*)$",
           "file": 1,
           "line": 2,
           "column": 3,
           "severity": 4,
-          "message": 5
+          "code": 5,
+          "message": 6
         }
+      },
+      {
+        "name": "pelago-full",
+        "owner": "pelago",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": [
+          {
+            "regexp": "^(error|warning)(?:\\[([EW]\\d+)\\])?: (.*)$",
+            "severity": 1,
+            "code": 2,
+            "message": 3
+          },
+          {
+            "regexp": "^\\s*--> (.+):(\\d+):(\\d+)$",
+            "file": 1,
+            "line": 2,
+            "column": 3
+          }
+        ]
       }
     ],
     "breakpoints": [
