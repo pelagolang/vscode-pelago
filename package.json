@@ -76,6 +76,21 @@
         }
       },
       {
+        "id": "pelbind-manifest",
+        "aliases": [
+          "Pelbind Manifest",
+          "pelbind.yaml"
+        ],
+        "filenames": [
+          "pelbind.yaml"
+        ],
+        "configuration": "./manifest-language-configuration.json",
+        "icon": {
+          "light": "./images/pelbind-yaml-light.svg",
+          "dark": "./images/pelbind-yaml-dark.svg"
+        }
+      },
+      {
         "id": "islet-manifest",
         "aliases": [
           "Islet Manifest",
@@ -131,6 +146,11 @@
         "language": "pelago-manifest",
         "scopeName": "source.pelago-manifest",
         "path": "./syntaxes/pelago-manifest.tmLanguage.json"
+      },
+      {
+        "language": "pelbind-manifest",
+        "scopeName": "source.pelbind-manifest",
+        "path": "./syntaxes/pelbind-manifest.tmLanguage.json"
       },
       {
         "language": "islet-manifest",

@@ -11,7 +11,7 @@ To try a build from this repository instead: `npm ci` then `npm run package` (No
 
 ## Other files
 
-`pelago.yaml` (the compiler's config), and Islet's `islet.yaml`, `monorepo.yaml` and `islet.lock`, get their own file icons and light YAML colouring that uses your theme's colours only.
+`pelago.yaml` (the compiler's config), `pelbind.yaml` (the config of the C header bindings tool), and Islet's `islet.yaml`, `monorepo.yaml` and `islet.lock`, get their own file icons and light YAML colouring that uses your theme's colours only.
 
 ## Colours
 

@@ -1,0 +1,5 @@
+{
+  "name": "Pelbind Manifest",
+  "scopeName": "source.pelbind-manifest",
+  "patterns": [{ "include": "source.pelago-manifest" }]
+}
